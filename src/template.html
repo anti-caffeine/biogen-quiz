@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Quiz interactif de révision : bio-informatique, biogénétique, ADN, génomes, séquençage, extraction de l'ADN et PCR.">
+<meta name="color-scheme" content="light dark">
+<title>Quiz — Biogénétique &amp; Bio-informatique</title>
+<script>
+/* Thème choisi avant le premier rendu pour éviter tout flash de couleur */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("biogen-quiz-theme"); } catch (e) {}
+  if (t !== "dark" && t !== "light") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button type="button" class="theme-btn" id="btn-theme" aria-label="Activer le mode sombre" title="Passer en mode sombre">
+      <span class="theme-ic" aria-hidden="true">🌙</span><span class="theme-label">Mode sombre</span>
+    </button>
+  </div>
+
+  <!-- ================= ÉCRAN D'ACCUEIL ================= -->
+  <section id="screen-start" class="screen card start-card" aria-labelledby="start-title">
+    <div class="logo" aria-hidden="true">🧬</div>
+    <p class="eyebrow">Biogénétique &amp; Bio-informatique</p>
+    <h1 id="start-title">Quiz de révision</h1>
+    <p class="lede">105 questions à choix multiples pour balayer les deux supports de cours : de l’ADN aux banques de données, en passant par la génomique, les mutations, le séquençage, l’extraction et la PCR.</p>
+
+    <div class="mechanics" aria-label="Fonctionnement du quiz">
+      <div class="mech">
+        <span class="ic" aria-hidden="true">◉</span>
+        <span><b>4 options</b>Une seule bonne réponse par question, avec une explication.</span>
+      </div>
+      <div class="mech">
+        <span class="ic" aria-hidden="true">✕</span>
+        <span><b>Erreur = flash rouge</b>La question reste à l’écran : réessaie ou passe-la.</span>
+      </div>
+      <div class="mech">
+        <span class="ic" aria-hidden="true">✓</span>
+        <span><b>Juste = on avance</b>Bonne réponse du premier coup : +1 point, puis question suivante.</span>
+      </div>
+    </div>
+
+    <div class="setup">
+      <div class="setup-row">
+        <span class="setup-label" id="count-label">Nombre de questions</span>
+        <div class="segmented" id="count-seg" role="radiogroup" aria-labelledby="count-label">
+          <button type="button" class="seg" data-count="10" role="radio" aria-checked="false">10</button>
+          <button type="button" class="seg" data-count="20" role="radio" aria-checked="false">20</button>
+          <button type="button" class="seg" data-count="40" role="radio" aria-checked="false">40</button>
+          <button type="button" class="seg active" data-count="all" role="radio" aria-checked="true">Tout <span class="seg-num">105</span></button>
+        </div>
+      </div>
+      <div class="toggles">
+        <label class="switch">
+          <input type="checkbox" id="opt-shuffle-q" checked>
+          <span class="knob" aria-hidden="true"></span>
+          <span>Mélanger les questions</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="opt-shuffle-a" checked>
+          <span class="knob" aria-hidden="true"></span>
+          <span>Mélanger les réponses</span>
+        </label>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-big" id="btn-start">Commencer le quiz <span aria-hidden="true">→</span></button>
+    <p class="fine">Le point n’est compté que si tu trouves la bonne réponse du premier coup. Une erreur ou un passage ne retire pas de point : la question est simplement marquée « à revoir » dans le bilan final. Raccourcis : touches 1–4 ou A–D pour répondre, Entrée pour valider « Suivant ».</p>
+  </section>
+
+  <!-- ================= ÉCRAN DE QUIZ ================= -->
+  <section id="screen-quiz" class="screen hidden" aria-label="Quiz en cours">
+    <div class="card quiz-card" id="quiz-card">
+      <header class="quiz-top">
+        <div class="brand-mini">
+          <span class="logo logo-sm" aria-hidden="true">🧬</span>
+          <span>Quiz de révision</span>
+        </div>
+        <div class="quiz-stats">
+          <span class="pill score-pill" id="score-pill" title="Points">
+            <span aria-hidden="true">★</span><b id="score-val">0</b><span class="pill-sub">pt</span>
+          </span>
+          <span class="pill q-pill"><b id="q-pos">1</b>&nbsp;/&nbsp;<span id="q-total">20</span></span>
+        </div>
+      </header>
+
+      <div class="progress" id="progress" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="q-meta">
+        <span class="chip" id="q-cat">Catégorie</span>
+      </div>
+
+      <h2 class="question" id="q-text" tabindex="-1"></h2>
+
+      <div class="options" id="options" role="group" aria-label="Réponses possibles"></div>
+
+      <div class="feedback hint" id="feedback" role="status" aria-live="polite"></div>
+
+      <footer class="quiz-foot">
+        <button type="button" class="btn btn-ghost" id="btn-skip">Passer la question</button>
+        <button type="button" class="btn btn-primary" id="btn-next" disabled>Suivant <span aria-hidden="true">→</span></button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= ÉCRAN DE RÉSULTATS ================= -->
+  <section id="screen-end" class="screen hidden" aria-labelledby="end-title">
+    <div class="card end-card" id="end-card">
+      <div class="score-ring" role="img" aria-label="Score final">
+        <svg viewBox="0 0 130 130" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f766e"/>
+              <stop offset="50%" stop-color="#0e7490"/>
+              <stop offset="100%" stop-color="#4338ca"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="65" cy="65" r="54"/>
+          <circle class="ring-val" id="ring-val" cx="65" cy="65" r="54"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-pct" id="ring-pct">0 %</span>
+          <span class="ring-sub" id="ring-sub">0 / 0 points</span>
+        </div>
+      </div>
+
+      <p class="eyebrow">Résultat du quiz</p>
+      <h1 id="end-title">Très bien !</h1>
+      <p class="lede" id="end-sub"></p>
+      <p class="best hidden" id="end-best"></p>
+
+      <div class="end-stats">
+        <div class="stat"><b id="stat-score">0 / 0</b><span>Points (sans faute)</span></div>
+        <div class="stat"><b id="stat-perfect">0</b><span>Bonnes du premier coup</span></div>
+        <div class="stat"><b id="stat-missed">0</b><span>À revoir</span></div>
+      </div>
+
+      <div class="end-actions">
+        <button type="button" class="btn btn-primary" id="btn-review-missed">Revoir mes erreurs</button>
+        <button type="button" class="btn btn-soft" id="btn-replay">Recommencer</button>
+        <button type="button" class="btn btn-ghost" id="btn-home">Accueil</button>
+      </div>
+
+      <div class="end-section" id="cat-section">
+        <h2>Détail par thème</h2>
+        <div id="cat-breakdown"></div>
+      </div>
+
+      <div class="end-section" id="review-section">
+        <h2>Questions à revoir</h2>
+        <div id="review-list"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/*__DATA__*/
+</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
