@@ -116,9 +116,13 @@ body {
 /* ---------- Barre supérieure : bascule clair / sombre ---------- */
 .topbar {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
 }
+.topbar .theme-btn { margin-left: auto; }
+.top-home { text-decoration: none; padding: 7px 15px 7px 12px; }
+.top-home span[aria-hidden] { font-size: 0.95rem; line-height: 1; }
 .theme-btn {
   font: inherit;
   font-size: 0.82rem;
@@ -184,6 +188,7 @@ body {
 .btn-soft { background: #eef3f9; color: var(--ink); border: 1px solid var(--line); }
 .btn-soft:hover:not(:disabled) { background: #e5ecf5; }
 .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-soft:disabled { opacity: 0.4; cursor: not-allowed; }
 
 :focus-visible { outline: 3px solid rgba(67, 56, 202, 0.5); outline-offset: 2px; }
 .question:focus { outline: none; }
@@ -235,11 +240,60 @@ body {
   font-size: 1.02rem;
   line-height: 1.6;
 }
+/* ---------- Sélecteur de mode (Révision / Examen blanc) ---------- */
+.mode-select {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+  text-align: left;
+}
+.mode-card {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 15px;
+  border: 2px solid var(--line);
+  background: #f8fafd;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-card:hover {
+  border-color: #7cc7cf;
+  background: #f2fbfc;
+  transform: translateY(-1px);
+}
+.mode-card.active {
+  border-color: #0e7490;
+  background: #eefafb;
+  box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.13);
+}
+.mode-ic {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  background: #ffffff;
+  border: 1px solid var(--line-2);
+}
+.mode-card.active .mode-ic { background: #ffffff; border-color: #c2e8ee; }
+.mode-body { display: flex; flex-direction: column; min-width: 0; }
+.mode-body b { font-size: 0.93rem; font-weight: 800; line-height: 1.25; }
+.mode-body span { font-size: 0.78rem; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+
 .mechanics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin: 24px 0;
+  margin: 14px 0 22px;
   text-align: left;
 }
 .mech {
@@ -539,6 +593,30 @@ body {
 .option.dim { opacity: 0.48; }
 .option.dim:hover { transform: none; box-shadow: none; border-color: var(--line); background: #fff; }
 
+/* Option sélectionnée en examen blanc (choix neutre, corrigé seulement à la fin) */
+.option.selected {
+  border-color: #0e7490;
+  background: #eefafc;
+  box-shadow: 0 0 0 4px rgba(14, 116, 144, 0.14);
+}
+.option.selected .opt-key { background: #0e7490; color: #fff; }
+.option.selected .opt-mark { opacity: 1; transform: scale(1); color: #0e7490; font-size: 0.8rem; }
+.option.selected:hover:not(:disabled) { border-color: #0e7490; background: #e8f8fb; }
+
+/* Fragments de séquence (ATGC…) dans les énoncés */
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #0e4f66;
+  background: #e8f4f8;
+  border: 1px solid #cfe5ee;
+  border-radius: 7px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
 .feedback {
   min-height: 58px;
   margin-top: 16px;
@@ -574,6 +652,85 @@ body {
 .feedback.bad .fb-icon { background: #dc2626; color: #fff; }
 .feedback.info { background: #fff7e8; border-color: #f2d7a0; color: #7a4a00; animation: fbIn 0.25s ease; }
 .feedback.info .fb-icon { background: #d97706; color: #fff; }
+.feedback.hint.sel { color: var(--teal); font-weight: 600; }
+
+/* ---------- Écran examen blanc ---------- */
+.exam-num {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.answered-pill {
+  background: #e3f5f7;
+  border-color: #c2e8ee;
+  color: #0d5f6d;
+}
+.answered-pill b { font-size: 1.02rem; min-width: 1ch; text-align: center; }
+
+.exam-nav {
+  margin-top: 14px;
+  border-top: 1px dashed var(--line);
+  padding-top: 2px;
+}
+.exam-nav summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px 5px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.exam-nav summary::-webkit-details-marker { display: none; }
+.exam-nav summary::before {
+  content: "▸";
+  display: inline-block;
+  font-size: 0.9rem;
+  color: var(--faint);
+  transition: transform 0.15s ease;
+}
+.exam-nav[open] summary::before { transform: rotate(90deg); }
+.exam-nav summary:hover { color: var(--ink); }
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+  padding: 8px 0 10px;
+}
+.nav-btn {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  height: 32px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #f4f7fb;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+.nav-btn:hover { border-color: #7cc7cf; color: var(--ink); background: #ffffff; }
+.nav-btn.answered {
+  background: #e3f5f7;
+  border-color: #a9dde6;
+  color: #0d5f6d;
+}
+.nav-btn.current {
+  border-color: #0e7490;
+  box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.22);
+  color: var(--ink);
+}
+.nav-btn.answered.current { background: #0e7490; border-color: #0e7490; color: #ffffff; }
+.exam-foot .btn { min-height: 48px; }
 
 .quiz-foot {
   display: flex;
@@ -744,6 +901,29 @@ body {
   font-weight: 600;
   font-size: 0.94rem;
 }
+
+/* Correction détaillée de l'examen : statut de chaque question */
+.review-item.is-ok { border-left-color: #16a34a; }
+.review-item.is-bad { border-left-color: #ef4444; }
+.review-item.is-blank { border-left-color: #d97706; }
+.rq-num {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+  color: var(--muted);
+  background: #eef2f8;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.review-item.is-ok .rq-num { color: var(--good-ink); background: var(--good-bg); border-color: #b3e6c8; }
+.review-item.is-bad .rq-num { color: var(--bad-ink); background: var(--bad-bg); border-color: #f6c0c5; }
+.review-item.is-blank .rq-num { color: #7a4a00; background: #fff7e8; border-color: #f2d7a0; }
+#exam-ring-val { stroke: url(#examRingGrad); }
 
 /* ---------- Animations ---------- */
 @keyframes pop {
@@ -1030,12 +1210,91 @@ body {
   color: #bbf7d0;
 }
 
+/* =====================================================================
+   EXAMEN BLANC — mode sombre et adaptations
+   ===================================================================== */
+.exam-foot { flex-wrap: wrap; }
+
+:root[data-theme="dark"] .mode-card { background: #16223a; border-color: #24324c; }
+:root[data-theme="dark"] .mode-card:hover { background: #1a2a45; border-color: #3aa7bb; }
+:root[data-theme="dark"] .mode-card.active {
+  background: rgba(20, 184, 166, 0.13);
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+}
+:root[data-theme="dark"] .mode-ic { background: #1d2c48; border-color: #2c3c59; }
+:root[data-theme="dark"] .mode-card.active .mode-ic { background: #1d2c48; border-color: #2f5a66; }
+
+:root[data-theme="dark"] .answered-pill {
+  background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(45, 212, 191, 0.3);
+  color: #7de3e8;
+}
+:root[data-theme="dark"] .exam-num { color: var(--faint); }
+:root[data-theme="dark"] code {
+  color: #9be7f3;
+  background: #1a2b47;
+  border-color: #2e4468;
+}
+:root[data-theme="dark"] .option.selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+  color: #e0f2fe;
+}
+:root[data-theme="dark"] .option.selected .opt-key { background: #0ea5e9; color: #04202f; }
+:root[data-theme="dark"] .option.selected .opt-mark { color: #7dd3fc; }
+:root[data-theme="dark"] .option.selected:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.2);
+}
+
+:root[data-theme="dark"] .exam-nav { border-top-color: #2a3955; }
+:root[data-theme="dark"] .nav-btn { background: #16223a; border-color: #2a3855; color: #97a7c1; }
+:root[data-theme="dark"] .nav-btn:hover { background: #1c2b47; border-color: #3aa7bb; color: #eef3ff; }
+:root[data-theme="dark"] .nav-btn.answered {
+  background: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.36);
+  color: #99f6e4;
+}
+:root[data-theme="dark"] .nav-btn.current {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+  color: #eef3ff;
+}
+:root[data-theme="dark"] .nav-btn.answered.current { background: #0e7490; border-color: #38bdf8; color: #ffffff; }
+:root[data-theme="dark"] .feedback.hint.sel { color: #5eead4; }
+
+:root[data-theme="dark"] .rq-num { background: #243350; border-color: #2f4366; color: #a9b8d0; }
+:root[data-theme="dark"] .review-item.is-ok { border-left-color: #22c55e; }
+:root[data-theme="dark"] .review-item.is-bad { border-left-color: #f87171; }
+:root[data-theme="dark"] .review-item.is-blank { border-left-color: #f59e0b; }
+:root[data-theme="dark"] .review-item.is-ok .rq-num { color: #bbf7d0; background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.35); }
+:root[data-theme="dark"] .review-item.is-bad .rq-num { color: #fecaca; background: rgba(239, 68, 68, 0.14); border-color: rgba(248, 113, 113, 0.35); }
+:root[data-theme="dark"] .review-item.is-blank .rq-num { color: #fde68a; background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.35); }
+
+@media (max-width: 680px) {
+  .mode-select { gap: 8px; margin-top: 14px; }
+  .mode-card { padding: 10px 10px; gap: 9px; }
+  .mode-ic { width: 32px; height: 32px; font-size: 1rem; }
+  .mode-body b { font-size: 0.88rem; }
+  .mode-body span { font-size: 0.74rem; }
+  .exam-grid { gap: 4px; }
+  .nav-btn { height: 30px; font-size: 0.74rem; border-radius: 8px; }
+  .exam-foot .btn { padding-left: 12px; padding-right: 12px; font-size: 0.95rem; }
+}
+@media (max-width: 420px) {
+  .mode-card { flex-direction: column; align-items: flex-start; gap: 7px; }
+  .exam-num { margin-left: 0; }
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 
   <div class="topbar">
+    <button type="button" class="theme-btn top-home hidden" id="btn-home-top" aria-label="Retour à l'accueil"><span aria-hidden="true">←</span> Accueil</button>
     <button type="button" class="theme-btn" id="btn-theme" aria-label="Activer le mode sombre" title="Passer en mode sombre">
       <span class="theme-ic" aria-hidden="true">🌙</span><span class="theme-label">Mode sombre</span>
     </button>
@@ -1046,25 +1305,36 @@ body {
     <div class="logo" aria-hidden="true">🧬</div>
     <p class="eyebrow">Biogénétique &amp; Bio-informatique</p>
     <h1 id="start-title">Quiz de révision</h1>
-    <p class="lede">105 questions à choix multiples pour balayer les deux supports de cours : de l’ADN aux banques de données, en passant par la génomique, les mutations, le séquençage, l’extraction et la PCR.</p>
+    <p class="lede" id="start-lede">105 questions à choix multiples pour balayer les deux supports de cours : de l’ADN aux banques de données, en passant par la génomique, les mutations, le séquençage, l’extraction et la PCR.</p>
+
+    <div class="mode-select" id="mode-select" role="radiogroup" aria-label="Type de session">
+      <button type="button" class="mode-card active" data-mode="revision" role="radio" aria-checked="true">
+        <span class="mode-ic" aria-hidden="true">🎯</span>
+        <span class="mode-body"><b>Révision</b><span>105 questions, correction immédiate</span></span>
+      </button>
+      <button type="button" class="mode-card" data-mode="exam" role="radio" aria-checked="false">
+        <span class="mode-ic" aria-hidden="true">📝</span>
+        <span class="mode-body"><b>Examen blanc</b><span>65 questions, correction à la fin</span></span>
+      </button>
+    </div>
 
     <div class="mechanics" aria-label="Fonctionnement du quiz">
       <div class="mech">
-        <span class="ic" aria-hidden="true">◉</span>
-        <span><b>4 options</b>Une seule bonne réponse par question, avec une explication.</span>
+        <span class="ic" id="mech1-ic" aria-hidden="true">◉</span>
+        <span><b id="mech1-b">4 options</b><span id="mech1-s">Une seule bonne réponse par question, avec une explication.</span></span>
       </div>
       <div class="mech">
-        <span class="ic" aria-hidden="true">✕</span>
-        <span><b>Erreur = flash rouge</b>La question reste à l’écran : réessaie ou passe-la.</span>
+        <span class="ic" id="mech2-ic" aria-hidden="true">✕</span>
+        <span><b id="mech2-b">Erreur = flash rouge</b><span id="mech2-s">La question reste à l’écran : réessaie ou passe-la.</span></span>
       </div>
       <div class="mech">
-        <span class="ic" aria-hidden="true">✓</span>
-        <span><b>Juste = on avance</b>Bonne réponse du premier coup : +1 point, puis question suivante.</span>
+        <span class="ic" id="mech3-ic" aria-hidden="true">✓</span>
+        <span><b id="mech3-b">Juste = on avance</b><span id="mech3-s">Bonne réponse du premier coup : +1 point, puis question suivante.</span></span>
       </div>
     </div>
 
     <div class="setup">
-      <div class="setup-row">
+      <div class="setup-row" id="count-row">
         <span class="setup-label" id="count-label">Nombre de questions</span>
         <div class="segmented" id="count-seg" role="radiogroup" aria-labelledby="count-label">
           <button type="button" class="seg" data-count="10" role="radio" aria-checked="false">10</button>
@@ -1088,7 +1358,7 @@ body {
     </div>
 
     <button type="button" class="btn btn-primary btn-big" id="btn-start">Commencer le quiz <span aria-hidden="true">→</span></button>
-    <p class="fine">Le point n’est compté que si tu trouves la bonne réponse du premier coup. Une erreur ou un passage ne retire pas de point : la question est simplement marquée « à revoir » dans le bilan final. Raccourcis : touches 1–4 ou A–D pour répondre, Entrée pour valider « Suivant ».</p>
+    <p class="fine" id="start-fine">Le point n’est compté que si tu trouves la bonne réponse du premier coup. Une erreur ou un passage ne retire pas de point : la question est simplement marquée « à revoir » dans le bilan final. Raccourcis : touches 1–4 ou A–D pour répondre, Entrée pour valider « Suivant ».</p>
   </section>
 
   <!-- ================= ÉCRAN DE QUIZ ================= -->
@@ -1174,6 +1444,98 @@ body {
       <div class="end-section" id="review-section">
         <h2>Questions à revoir</h2>
         <div id="review-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ÉCRAN EXAMEN BLANC ================= -->
+  <section id="screen-exam" class="screen hidden" aria-label="Examen blanc en cours">
+    <div class="card quiz-card exam-card" id="exam-card">
+      <header class="quiz-top">
+        <div class="brand-mini">
+          <span class="logo logo-sm" aria-hidden="true">📝</span>
+          <span>Examen blanc</span>
+        </div>
+        <div class="quiz-stats">
+          <span class="pill answered-pill" id="exam-answered-pill" title="Questions répondues">
+            <span aria-hidden="true">✓</span><b id="exam-answered">0</b><span class="pill-sub">/ 65</span>
+          </span>
+          <span class="pill q-pill"><b id="exam-pos">1</b>&nbsp;/&nbsp;<span id="exam-total">65</span></span>
+        </div>
+      </header>
+
+      <div class="progress" id="exam-progress" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="exam-progress-fill"></div>
+      </div>
+
+      <div class="q-meta">
+        <span class="chip" id="exam-cat">Catégorie</span>
+        <span class="exam-num" id="exam-num">Question 1 sur 65</span>
+      </div>
+
+      <h2 class="question" id="exam-q-text" tabindex="-1"></h2>
+
+      <div class="options" id="exam-options" role="group" aria-label="Réponses possibles"></div>
+
+      <div class="feedback hint" id="exam-feedback" role="status" aria-live="polite"></div>
+
+      <details class="exam-nav" id="exam-nav">
+        <summary id="exam-nav-summary">Navigateur de questions</summary>
+        <div class="exam-grid" id="exam-grid"></div>
+      </details>
+
+      <footer class="quiz-foot exam-foot">
+        <button type="button" class="btn btn-soft" id="exam-prev">← Précédent</button>
+        <button type="button" class="btn btn-primary" id="exam-next">Suivant <span aria-hidden="true">→</span></button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= ÉCRAN DE RÉSULTATS DE L'EXAMEN ================= -->
+  <section id="screen-exam-end" class="screen hidden" aria-labelledby="exam-end-title">
+    <div class="card end-card" id="exam-end-card">
+      <div class="score-ring" role="img" aria-label="Score final de l'examen">
+        <svg viewBox="0 0 130 130" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="examRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f766e"/>
+              <stop offset="50%" stop-color="#0e7490"/>
+              <stop offset="100%" stop-color="#4338ca"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="65" cy="65" r="54"/>
+          <circle class="ring-val" id="exam-ring-val" cx="65" cy="65" r="54"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-pct" id="exam-ring-pct">0 %</span>
+          <span class="ring-sub" id="exam-ring-sub">0 / 65 bonnes réponses</span>
+        </div>
+      </div>
+
+      <p class="eyebrow">Résultat de l’examen blanc</p>
+      <h1 id="exam-end-title">Très bien !</h1>
+      <p class="lede" id="exam-end-sub"></p>
+      <p class="best hidden" id="exam-end-best"></p>
+
+      <div class="end-stats">
+        <div class="stat"><b id="exam-stat-score">0 / 65</b><span>Bonnes réponses</span></div>
+        <div class="stat"><b id="exam-stat-blank">0</b><span>Sans réponse</span></div>
+        <div class="stat"><b id="exam-stat-missed">0</b><span>À revoir</span></div>
+      </div>
+
+      <div class="end-actions">
+        <button type="button" class="btn btn-primary" id="exam-btn-replay">Refaire l’examen</button>
+        <button type="button" class="btn btn-ghost" id="exam-btn-home">Accueil</button>
+      </div>
+
+      <div class="end-section" id="exam-cat-section">
+        <h2>Détail par thème</h2>
+        <div id="exam-cat-breakdown"></div>
+      </div>
+
+      <div class="end-section" id="exam-review-section">
+        <h2>Correction détaillée <span class="count" id="exam-review-count"></span></h2>
+        <div id="exam-review-list"></div>
       </div>
     </div>
   </section>
@@ -2310,20 +2672,551 @@ const QUESTIONS = [
 
 </script>
 <script>
+// Banque « Examen blanc » — Grand QCM de biogénétique (65 questions, niveau examen)
+// Chaque question : { id, cat, q, options:[4], answer: index de la bonne réponse, explain }
+// Les identifiants vont de 1001 à 1065 (numéro de question = id - 1000) pour ne pas
+// entrer en collision avec la banque de révision (1 à 105).
+const EXAM_CATS = [
+  "Cellule, ADN & gène",
+  "Expression génétique",
+  "Génomique & annotation",
+  "Mutations & polymorphismes",
+  "Séquençage Sanger",
+  "Séquençage NGS",
+  "Extraction & PCR",
+  "Bases de données"
+];
+
+const EXAM_QUESTIONS = [
+  // ===================== PARTIE 1 — CELLULE, ADN, GÈNE ET GÉNOME (Q1–Q10) =====================
+  {
+    id: 1001, cat: "Cellule, ADN & gène",
+    q: "Quel est le rôle principal de l'ADN ?",
+    options: ["Produire directement de l'énergie", "Stocker l'information génétique", "Détruire les protéines", "Fabriquer les lipides"],
+    answer: 1,
+    explain: "L'ADN (acide désoxyribonucléique) est le support chimique de l'information génétique : il la stocke, la conserve et la transmet de génération en génération."
+  },
+  {
+    id: 1002, cat: "Cellule, ADN & gène",
+    q: "Qu'est-ce qu'un génome ?",
+    options: ["Un seul gène", "L'ensemble du matériel génétique d'un organisme", "Une seule protéine", "Une partie du cytoplasme"],
+    answer: 1,
+    explain: "Le génome désigne l'ensemble de l'information génétique d'un organisme : le génome nucléaire (ADN des chromosomes) et, chez les eucaryotes, le génome mitochondrial (et chloroplastique chez les végétaux)."
+  },
+  {
+    id: 1003, cat: "Cellule, ADN & gène",
+    q: "Qu'est-ce qu'un gène ?",
+    options: ["Une portion d'ADN portant une information fonctionnelle", "L'ensemble des chromosomes", "Une cellule complète", "Une enzyme qui copie l'ADN"],
+    answer: 0,
+    explain: "Un gène est un segment d'ADN (ou d'ARN chez certains virus) qui porte l'information nécessaire pour fabriquer un produit fonctionnel : une protéine ou un ARN fonctionnel (ARNr, ARNt…)."
+  },
+  {
+    id: 1004, cat: "Cellule, ADN & gène",
+    q: "Est-ce que toutes les séquences d'ADN sont des gènes ?",
+    options: ["Oui, toutes les séquences sont des gènes", "Non, il existe des séquences non codantes et d'autres régions non géniques", "Oui, mais seulement chez l'être humain", "Non, parce que l'ADN ne contient pas de gènes"],
+    answer: 1,
+    explain: "Le génome contient des gènes, mais aussi des séquences non codantes (introns, ARN non codants, promoteurs, séquences répétées…) et des régions non géniques."
+  },
+  {
+    id: 1005, cat: "Cellule, ADN & gène",
+    q: "Quelles sont les quatre bases azotées de l'ADN ?",
+    options: ["A, U, G, C", "A, T, G, C", "A, T, U, G", "T, U, G, C"],
+    answer: 1,
+    explain: "L'ADN contient l'adénine (A), la thymine (T), la guanine (G) et la cytosine (C). L'uracile (U) est propre à l'ARN et remplace la thymine."
+  },
+  {
+    id: 1006, cat: "Cellule, ADN & gène",
+    q: "Quelle base est complémentaire de la guanine (G) ?",
+    options: ["A", "T", "C", "U"],
+    answer: 2,
+    explain: "L'appariement de Watson et Crick est strict : la guanine (G) s'apparie à la cytosine (C) par 3 liaisons hydrogène, et l'adénine (A) à la thymine (T) par 2 liaisons hydrogène (A–U en ARN)."
+  },
+  {
+    id: 1007, cat: "Cellule, ADN & gène",
+    q: "Si un brin d'ADN possède la séquence `ATGC`, quelle est sa séquence complémentaire ?",
+    options: ["`TACG`", "`ATGC`", "`UACG`", "`GCAT`"],
+    answer: 0,
+    explain: "Chaque base est remplacée par sa complémentaire : A→T, T→A, G→C, C→G. `ATGC` devient donc `TACG`. Attention : `GCAT` est la séquence inverse (lue de droite à gauche), pas la complémentaire."
+  },
+  {
+    id: 1008, cat: "Cellule, ADN & gène",
+    q: "Dans une cellule humaine classique, combien y a-t-il de chromosomes ?",
+    options: ["23", "44", "46", "48"],
+    answer: 2,
+    explain: "Une cellule somatique humaine diploïde (2n) possède 46 chromosomes, soit 23 paires : 22 paires d'autosomes et une paire de chromosomes sexuels (XX ou XY). Les gamètes sont haploïdes (n = 23)."
+  },
+  {
+    id: 1009, cat: "Cellule, ADN & gène",
+    q: "Où se trouve principalement le génome nucléaire ?",
+    options: ["Dans le noyau", "Dans les ribosomes", "Dans la membrane", "Dans le cytoplasme uniquement"],
+    answer: 0,
+    explain: "Le génome nucléaire est contenu dans le noyau des cellules eucaryotes, sous forme de chromatine (ADN associé à des protéines histones) organisée en chromosomes."
+  },
+  {
+    id: 1010, cat: "Cellule, ADN & gène",
+    q: "Quelle est la particularité de l'ADN mitochondrial ?",
+    options: ["Il se trouve uniquement dans le noyau", "Il possède son propre matériel génétique", "Il ne contient aucune information génétique", "Il est constitué uniquement de protéines"],
+    answer: 1,
+    explain: "La mitochondrie possède son propre ADN (ADN mitochondrial), circulaire et double brin, hérité de la mère. Elle est dite semi-autonome : elle possède son propre matériel génétique et sa propre machinerie de traduction."
+  },
+
+  // ===================== PARTIE 2 — SÉQUENCES CODANTES, ARN ET EXPRESSION GÉNÉTIQUE (Q11–Q17) =====================
+  {
+    id: 1011, cat: "Expression génétique",
+    q: "Quelle est la relation correcte entre ADN, ARN et protéine ?",
+    options: ["Protéine → ADN → ARN", "ARN → protéine → ADN", "ADN → ARN → protéine", "ADN → protéine → ARN"],
+    answer: 2,
+    explain: "C'est le dogme central de la biologie moléculaire : l'ADN est transcrit en ARN (transcription), puis l'ARN messager est traduit en protéine (traduction)."
+  },
+  {
+    id: 1012, cat: "Expression génétique",
+    q: "Qu'est-ce que la transcription ?",
+    options: ["Le passage de l'ADN vers l'ARN", "Le passage de l'ARN vers l'ADN uniquement", "La fabrication directe d'une protéine à partir de l'ADN", "La destruction de l'ADN"],
+    answer: 0,
+    explain: "La transcription est la synthèse d'une molécule d'ARN (messager, ribosomique ou de transfert) à partir de la matrice d'ADN, grâce à l'ARN polymérase. Le passage de l'ARN vers l'ADN est la transcription inverse."
+  },
+  {
+    id: 1013, cat: "Expression génétique",
+    q: "Qu'est-ce que la traduction ?",
+    options: ["La copie de l'ADN", "La fabrication d'une protéine à partir de l'ARN messager", "La séparation des chromosomes", "La fabrication des nucléotides"],
+    answer: 1,
+    explain: "La traduction est la lecture de l'ARN messager par les ribosomes : les codons (triplets de nucléotides) sont décodés en acides aminés pour synthétiser une protéine."
+  },
+  {
+    id: 1014, cat: "Expression génétique",
+    q: "Une séquence transcrite et traduite permet généralement de produire :",
+    options: ["Un ARN messager puis une protéine", "Un lipide puis une protéine", "Un chromosome puis un ARN", "Uniquement de l'ADN"],
+    answer: 0,
+    explain: "Une séquence transcrite en ARNm puis traduite par le ribosome conduit à la synthèse d'une protéine, selon la relation ADN → ARNm → protéine."
+  },
+  {
+    id: 1015, cat: "Expression génétique",
+    q: "Les gènes d'ARNr et d'ARNt :",
+    options: ["Produisent obligatoirement des protéines", "Produisent des ARN fonctionnels qui ne sont pas traduits en protéines", "Ne contiennent aucune information génétique", "Sont des protéines"],
+    answer: 1,
+    explain: "Tous les gènes ne produisent pas de protéines : les gènes d'ARN ribosomique (ARNr) et d'ARN de transfert (ARNt) sont transcrits en ARN fonctionnels, qui agissent directement dans la traduction sans être traduits."
+  },
+  {
+    id: 1016, cat: "Expression génétique",
+    q: "Qu'est-ce que le transcriptome ?",
+    options: ["L'ensemble des protéines d'une cellule", "L'ensemble des ARN exprimés dans des conditions données", "L'ensemble des chromosomes", "L'ensemble des mutations"],
+    answer: 1,
+    explain: "Le transcriptome est l'ensemble des ARN (ARNm, ARNr, ARNt, ARN non codants…) produits par une cellule dans des conditions et à un moment donnés. Contrairement au génome, il varie selon les conditions."
+  },
+  {
+    id: 1017, cat: "Expression génétique",
+    q: "Qu'est-ce que le protéome ?",
+    options: ["L'ensemble des protéines exprimées dans des conditions données", "L'ensemble des ARN", "L'ensemble des gènes non codants", "L'ensemble des nucléotides"],
+    answer: 0,
+    explain: "Le protéome est l'ensemble des protéines effectivement exprimées par une cellule, un tissu ou un organisme dans des conditions données. Comme le transcriptome, il est dynamique et diffère du génome, qui est globalement constant."
+  },
+  // ===================== PARTIE 3 — GÉNOMIQUE ET ANNOTATION (Q18–Q25) =====================
+  {
+    id: 1018, cat: "Génomique & annotation",
+    q: "Quel est le rôle de la génomique structurale ?",
+    options: ["Étudier uniquement les maladies", "Analyser la structure et l'organisation des gènes et des régions du génome", "Produire directement des protéines", "Détruire les séquences répétées"],
+    answer: 1,
+    explain: "La génomique structurale étudie la structure et l'organisation du génome : identification et localisation des gènes, des régions codantes et non codantes, des séquences répétées, etc."
+  },
+  {
+    id: 1019, cat: "Génomique & annotation",
+    q: "Quel est le rôle de la génomique fonctionnelle ?",
+    options: ["Étudier le rôle et l'expression des gènes", "Compter uniquement les chromosomes", "Extraire les protéines du noyau", "Détruire les ARN"],
+    answer: 0,
+    explain: "La génomique fonctionnelle cherche à comprendre à quoi servent les gènes et comment ils s'expriment : profils d'expression (transcriptome), fonctions des protéines, interactions, effets des perturbations."
+  },
+  {
+    id: 1020, cat: "Génomique & annotation",
+    q: "Qu'est-ce que l'annotation d'un génome ?",
+    options: ["La destruction des séquences inutiles", "L'analyse d'une séquence pour en extraire des informations biologiques", "La multiplication de l'ADN", "La séparation des deux brins d'ADN"],
+    answer: 1,
+    explain: "L'annotation consiste à analyser une séquence d'ADN pour en extraire des informations biologiques : localiser les gènes et éléments fonctionnels, puis leur attribuer une fonction. Elle comprend l'annotation structurale et l'annotation fonctionnelle."
+  },
+  {
+    id: 1021, cat: "Génomique & annotation",
+    q: "Quel est l'objectif de l'annotation structurale ?",
+    options: ["Déterminer uniquement la fonction des protéines", "Localiser les gènes et les éléments importants dans le génome", "Amplifier l'ADN", "Déterminer la quantité de lipides"],
+    answer: 1,
+    explain: "L'annotation structurale (ou prédiction de gènes) localise les éléments importants du génome : gènes, phases ouvertes de lecture (ORF), exons et introns, promoteurs, sites d'épissage, séquences répétées…"
+  },
+  {
+    id: 1022, cat: "Génomique & annotation",
+    q: "Quel est l'objectif de l'annotation fonctionnelle ?",
+    options: ["Déterminer à quoi servent les gènes identifiés", "Localiser uniquement les chromosomes", "Séparer les brins d'ADN", "Détruire les introns"],
+    answer: 0,
+    explain: "L'annotation fonctionnelle attribue une fonction aux gènes et aux protéines identifiés : recherche de similarité avec des gènes connus, domaines protéiques conservés, voies métaboliques, etc."
+  },
+  {
+    id: 1023, cat: "Génomique & annotation",
+    q: "Dans quel ordre réalise-t-on généralement les deux grandes étapes de l'annotation ?",
+    options: ["Fonctionnelle puis structurale", "Structurale puis fonctionnelle", "Extraction puis PCR", "Traduction puis dénaturation"],
+    answer: 1,
+    explain: "On commence par l'annotation structurale (localiser les gènes et les éléments du génome), puis on passe à l'annotation fonctionnelle (déterminer le rôle de ces gènes). Il faut d'abord savoir où sont les gènes avant de pouvoir leur attribuer une fonction."
+  },
+  {
+    id: 1024, cat: "Génomique & annotation",
+    q: "Qu'est-ce que la génomique comparative ?",
+    options: ["La comparaison des séquences ou des génomes pour identifier leurs ressemblances et différences", "La fabrication de protéines", "La destruction des mutations", "La multiplication de l'ADN"],
+    answer: 0,
+    explain: "La génomique comparative compare les séquences et l'organisation des génomes d'espèces ou de souches différentes pour identifier les régions conservées (donc probablement importantes) et les différences (variations, innovations, gènes spécifiques)."
+  },
+  {
+    id: 1025, cat: "Génomique & annotation",
+    q: "Après le séquençage, pourquoi compare-t-on la séquence obtenue à une séquence de référence ?",
+    options: ["Pour détruire les nucléotides", "Pour identifier les ressemblances, les différences et les variations", "Pour fabriquer des cellules", "Pour remplacer toutes les bases"],
+    answer: 1,
+    explain: "L'alignement (ou mapping) contre une séquence de référence permet de repérer les ressemblances, les différences et les variations (SNP, insertions, délétions, réarrangements…) par rapport à un génome de référence."
+  },
+
+  // ===================== PARTIE 4 — VARIATIONS, POLYMORPHISMES ET MUTATIONS (Q26–Q32) =====================
+  {
+    id: 1026, cat: "Mutations & polymorphismes",
+    q: "Que signifie SNP ?",
+    options: ["Sequence New Protein", "Single Nucleotide Polymorphism", "Simple Nucleotide Protein", "Single Nuclear Process"],
+    answer: 1,
+    explain: "SNP signifie Single Nucleotide Polymorphism (polymorphisme d'un seul nucléotide). C'est une variation d'une seule base entre individus, généralement fréquente dans la population."
+  },
+  {
+    id: 1027, cat: "Mutations & polymorphismes",
+    q: "Un SNP correspond à :",
+    options: ["Une variation d'un seul nucléotide", "Une variation de tout un chromosome obligatoirement", "Une disparition de toutes les protéines", "Une duplication de tout le génome"],
+    answer: 0,
+    explain: "Un SNP est le remplacement d'un seul nucléotide par un autre à une position donnée du génome (par exemple A → G). C'est le marqueur génétique le plus courant."
+  },
+  {
+    id: 1028, cat: "Mutations & polymorphismes",
+    q: "On compare deux séquences : `ATGCA` (séquence 1) et `ATGTA` (séquence 2). Quel type de mutation ponctuelle observe-t-on ?",
+    options: ["Insertion", "Délétion", "Substitution", "Duplication"],
+    answer: 2,
+    explain: "Les deux séquences ont la même longueur et diffèrent à une seule position : le C (4e base) est remplacé par T. C'est donc une substitution d'une seule base, c'est-à-dire un SNP."
+  },
+  {
+    id: 1029, cat: "Mutations & polymorphismes",
+    q: "Une insertion correspond à :",
+    options: ["L'ajout d'un ou plusieurs nucléotides", "La suppression d'un nucléotide", "Le remplacement d'un nucléotide par un autre", "La séparation des deux brins"],
+    answer: 0,
+    explain: "Une insertion est la mutation qui ajoute un ou plusieurs nucléotides dans une séquence. Avec la délétion (suppression) et la substitution (remplacement), elle fait partie des mutations ponctuelles."
+  },
+  {
+    id: 1030, cat: "Mutations & polymorphismes",
+    q: "Une délétion correspond à :",
+    options: ["L'ajout d'une base", "La suppression d'un ou plusieurs nucléotides", "La duplication d'un chromosome entier obligatoirement", "La fabrication d'un ARN"],
+    answer: 1,
+    explain: "Une délétion est la perte d'un ou plusieurs nucléotides d'une séquence. Tout comme l'insertion, elle décale la lecture des codons si elle ne concerne pas un multiple de 3 bases."
+  },
+  {
+    id: 1031, cat: "Mutations & polymorphismes",
+    q: "Qu'est-ce qu'une inversion chromosomique ?",
+    options: ["Un segment chromosomique est retourné dans son orientation", "Un chromosome est toujours détruit", "Une protéine est remplacée par une autre", "Un nucléotide est ajouté"],
+    answer: 0,
+    explain: "L'inversion est une mutation chromosomique (remodelage) : un segment de chromosome se détache puis se réinsère après retournement à 180°, en inversant l'ordre des gènes."
+  },
+  {
+    id: 1032, cat: "Mutations & polymorphismes",
+    q: "Qu'est-ce qu'une translocation ?",
+    options: ["Un segment chromosomique est transféré vers un autre chromosome", "Un nucléotide est remplacé par un autre", "Une cellule se divise", "Un ARN est traduit en protéine"],
+    answer: 0,
+    explain: "La translocation est le transfert d'un segment chromosomique vers un autre chromosome (souvent non homologue) ou vers une autre position. C'est une mutation chromosomique, distincte des mutations ponctuelles comme la substitution."
+  },
+
+  // ===================== PARTIE 5 — SÉQUENÇAGE SANGER (Q33–Q37) =====================
+  {
+    id: 1033, cat: "Séquençage Sanger",
+    q: "Quel est l'objectif du séquençage Sanger ?",
+    options: ["Extraire les protéines", "Déterminer l'ordre des nucléotides d'un fragment d'ADN", "Multiplier tout le génome sans le lire", "Détruire les fragments d'ADN"],
+    answer: 1,
+    explain: "Le séquençage Sanger (méthode à terminateurs de chaîne) détermine l'ordre exact des nucléotides (A, T, G, C) d'un fragment d'ADN cible."
+  },
+  {
+    id: 1034, cat: "Séquençage Sanger",
+    q: "Quel est le rôle de l'ADN polymérase dans Sanger ?",
+    options: ["Séparer les deux brins", "Synthétiser un nouveau brin complémentaire", "Détruire les nucléotides", "Produire des protéines"],
+    answer: 1,
+    explain: "L'ADN polymérase synthétise un brin complémentaire du brin matrice, en partant de l'amorce et en incorporant les nucléotides fournis. Dans Sanger, l'incorporation d'un ddNTP arrête la synthèse."
+  },
+  {
+    id: 1035, cat: "Séquençage Sanger",
+    q: "Quelle est la différence entre dNTP et ddNTP ?",
+    options: ["Les deux arrêtent toujours l'élongation", "Les dNTP permettent de continuer la synthèse, les ddNTP arrêtent l'élongation", "Les ddNTP construisent des protéines", "Les dNTP détruisent l'ADN"],
+    answer: 1,
+    explain: "Les dNTP (désoxynucléotides triphosphates) sont les substrats normaux : leur incorporation permet à la polymérase de continuer la chaîne. Les ddNTP (didésoxynucléotides) sont dépourvus du groupe 3′-OH : une fois incorporés, ils bloquent définitivement l'élongation."
+  },
+  {
+    id: 1036, cat: "Séquençage Sanger",
+    q: "Pourquoi les ddNTP arrêtent-ils la synthèse du brin ?",
+    options: ["Parce qu'ils ne possèdent pas le groupe 3'-OH nécessaire à l'ajout du nucléotide suivant", "Parce qu'ils possèdent trop de protéines", "Parce qu'ils détruisent l'ADN polymérase", "Parce qu'ils séparent les chromosomes"],
+    answer: 0,
+    explain: "L'ADN polymérase ajoute le nucléotide suivant sur le groupe 3′-OH (hydroxyle) du dernier nucléotide du brin en cours de synthèse. Un ddNTP n'a pas de 3′-OH (il possède un 3′-H) : aucun nucléotide ne peut plus s'ajouter, la chaîne s'arrête."
+  },
+  {
+    id: 1037, cat: "Séquençage Sanger",
+    q: "Comment reconstitue-t-on la séquence dans le séquençage Sanger ?",
+    options: ["En observant uniquement la taille de la cellule", "En analysant les fragments de différentes longueurs et leur nucléotide terminal marqué", "En comptant les protéines", "En observant les lipides"],
+    answer: 1,
+    explain: "On obtient un ensemble de fragments de tailles différentes, chacun se terminant par un ddNTP marqué. En séparant les fragments selon leur taille (électrophorèse capillaire) et en lisant le nucléotide terminal de chaque fragment, du plus court au plus long, on reconstitue la séquence base par base."
+  },
+  // ===================== PARTIE 6 — SÉQUENÇAGE À HAUT DÉBIT (NGS) (Q38–Q49) =====================
+  {
+    id: 1038, cat: "Séquençage NGS",
+    q: "Quel est le principal avantage du NGS ?",
+    options: ["Il lit un seul fragment à la fois obligatoirement", "Il permet de séquencer un très grand nombre de fragments en parallèle", "Il ne nécessite aucune préparation de l'ADN", "Il ne permet pas d'analyser les génomes"],
+    answer: 1,
+    explain: "Le NGS (séquençage de nouvelle génération, ou séquençage à haut débit) analyse massivement en parallèle des millions de fragments, ce qui permet de séquencer des génomes entiers rapidement et à coût réduit."
+  },
+  {
+    id: 1039, cat: "Séquençage NGS",
+    q: "Quel est l'ordre général des trois étapes du NGS dans ton cours ?",
+    options: ["Lecture → préparation → incorporation", "Préparation et amplification → incorporation des bases complémentaires → lecture", "Traduction → extraction → lyse", "Purification → traduction → mutation"],
+    answer: 1,
+    explain: "Le NGS se déroule en trois grandes étapes : (1) préparation de la banque et amplification des fragments (PCR en émulsion, pontage) ; (2) incorporation des bases complémentaires sur le brin matrice ; (3) lecture du signal (lumineux, fluorescent ou électrique) pour déterminer la séquence."
+  },
+  {
+    id: 1040, cat: "Séquençage NGS",
+    q: "Quelle technologie utilise le pyroséquençage ?",
+    options: ["Illumina", "SOLiD", "Roche 454", "Sanger"],
+    answer: 2,
+    explain: "Le pyroséquençage est la technologie du système Roche 454 : l'incorporation d'un nucléotide libère un pyrophosphate dont la conversion produit un signal lumineux."
+  },
+  {
+    id: 1041, cat: "Séquençage NGS",
+    q: "Dans Roche 454, quel signal permet de détecter l'incorporation des bases ?",
+    options: ["Un signal sonore", "Un signal lumineux de chimiluminescence", "Un signal électrique uniquement", "Un signal radioactif"],
+    answer: 1,
+    explain: "Chez Roche 454, l'incorporation d'une base libère un pyrophosphate (PPi) ; par une réaction enzymatique en cascade, cette libération génère un signal lumineux de chimiluminescence, capté par une caméra."
+  },
+  {
+    id: 1042, cat: "Séquençage NGS",
+    q: "Quelle est l'erreur principale associée à Roche 454 dans ton cours ?",
+    options: ["Les substitutions uniquement", "Les insertions et délétions dans les régions homopolymères", "La disparition des chromosomes", "Les erreurs de traduction"],
+    answer: 1,
+    explain: "Dans Roche 454, le signal lumineux est proportionnel au nombre de bases incorporées. Dans une région homopolymère, il est difficile de distinguer précisément le nombre de bases ajoutées : cela provoque surtout des erreurs d'insertion et de délétion."
+  },
+  {
+    id: 1043, cat: "Séquençage NGS",
+    q: "Qu'est-ce qu'un homopolymère ?",
+    options: ["Une succession de bases différentes", "Une succession de plusieurs bases identiques", "Une protéine composée de plusieurs acides aminés", "Une séquence d'ARN uniquement"],
+    answer: 1,
+    explain: "Un homopolymère est une succession de plusieurs nucléotides identiques, par exemple AAAAA ou GGG. Ces régions sont difficiles à séquencer pour les technologies dont le signal dépend du nombre de bases incorporées."
+  },
+  {
+    id: 1044, cat: "Séquençage NGS",
+    q: "Quelle technologie utilise des terminateurs réversibles fluorescents ?",
+    options: ["Roche 454", "Illumina", "SOLiD", "Sanger"],
+    answer: 1,
+    explain: "Illumina utilise le séquençage par synthèse avec des terminateurs réversibles marqués par un fluorophore : une base est incorporée par cycle, son signal fluorescent est lu, puis le terminateur est clivé pour permettre le cycle suivant."
+  },
+  {
+    id: 1045, cat: "Séquençage NGS",
+    q: "Quel est le rôle du fluorophore dans Illumina ?",
+    options: ["Identifier la base incorporée grâce à son signal fluorescent", "Détruire l'ADN", "Relier les fragments d'ADN", "Séparer les deux brins"],
+    answer: 0,
+    explain: "Chaque type de terminateur réversible est associé à un fluorophore de couleur différente. La longueur d'onde du signal fluorescent émis indique quelle base (A, T, G ou C) vient d'être incorporée."
+  },
+  {
+    id: 1046, cat: "Séquençage NGS",
+    q: "Pourquoi utilise-t-on des terminateurs réversibles dans Illumina ?",
+    options: ["Pour arrêter définitivement la synthèse", "Pour permettre la lecture d'une base par cycle avant de poursuivre la synthèse", "Pour détruire les amorces", "Pour remplacer la ligase"],
+    answer: 1,
+    explain: "Le terminateur réversible bloque temporairement la synthèse après l'ajout d'une seule base, ce qui permet de lire le fluorophore. Il est ensuite clivé (débloqué) pour que la polymérase puisse incorporer la base suivante : on lit ainsi exactement une base par cycle."
+  },
+  {
+    id: 1047, cat: "Séquençage NGS",
+    q: "Quelle erreur principale est associée à Illumina dans ton cours ?",
+    options: ["Insertion", "Délétion", "Substitution d'une base par une autre", "Translocation"],
+    answer: 2,
+    explain: "Illumina lit une base à la fois grâce au fluorophore : l'erreur typique est la substitution d'une base par une autre (erreur de lecture du signal), beaucoup plus rarement des insertions ou délétions."
+  },
+  {
+    id: 1048, cat: "Séquençage NGS",
+    q: "Quelle technologie utilise le séquençage par ligation ?",
+    options: ["Roche 454", "Illumina", "SOLiD", "Sanger"],
+    answer: 2,
+    explain: "SOLiD (Sequencing by Oligonucleotide Ligation and Detection) repose sur le séquençage par ligation : ce n'est pas une ADN polymérase qui ajoute les bases, mais une ADN ligase qui relie des sondes oligonucléotidiques."
+  },
+  {
+    id: 1049, cat: "Séquençage NGS",
+    q: "Quel est le rôle de la ligase dans SOLiD ?",
+    options: ["Ajouter des nucléotides un par un pour construire un brin comme la polymérase", "Relier les sondes d'ADN déjà fixées sur le brin modèle", "Séparer les deux brins d'ADN", "Détruire les sondes fluorescentes"],
+    answer: 1,
+    explain: "Dans SOLiD, la ligase relie (ligature) des sondes oligonucléotidiques marquées qui s'hybrident au brin modèle, au lieu d'incorporer les nucléotides un par un comme le fait une polymérase. Chaque ligature réussie émet un signal fluorescent."
+  },
+
+  // ===================== PARTIE 7 — EXTRACTION DE L'ADN ET PCR (Q50–Q60) =====================
+  {
+    id: 1050, cat: "Extraction & PCR",
+    q: "Quel est l'objectif de l'extraction de l'ADN ?",
+    options: ["Multiplier l'ADN", "Isoler et purifier l'ADN à partir des cellules", "Déterminer directement l'ordre des bases", "Transformer l'ADN en protéine"],
+    answer: 1,
+    explain: "L'extraction de l'ADN consiste à isoler et purifier l'ADN à partir des cellules ou des tissus, en éliminant les protéines, lipides, sucres et autres impuretés. Multiplier l'ADN est le rôle de la PCR, pas de l'extraction."
+  },
+  {
+    id: 1051, cat: "Extraction & PCR",
+    q: "Que se passe-t-il pendant la lyse cellulaire ?",
+    options: ["On ouvre les cellules pour libérer leur contenu", "On multiplie les chromosomes", "On fabrique des protéines", "On lit la séquence d'ADN"],
+    answer: 0,
+    explain: "La lyse est la première étape de l'extraction : on fragmente les membranes cellulaires et nucléaires (par détergents, choc osmotique, billes…) pour libérer le contenu intracellulaire, dont l'ADN."
+  },
+  {
+    id: 1052, cat: "Extraction & PCR",
+    q: "Quel est le rôle de la protéinase K pendant l'extraction ?",
+    options: ["Dégrader les protéines", "Construire l'ADN", "Produire des nucléotides", "Multiplier les cellules"],
+    answer: 0,
+    explain: "La protéinase K est une enzyme qui digère (dégrade) les protéines cellulaires, notamment les histones associées à l'ADN et les nucléases qui pourraient dégrader l'ADN. Elle favorise ainsi l'obtention d'un ADN purifié et intact."
+  },
+  {
+    id: 1053, cat: "Extraction & PCR",
+    q: "Quel est l'objectif de la purification ?",
+    options: ["Ajouter des protéines à l'ADN", "Éliminer les impuretés restantes pour obtenir un ADN propre", "Détruire l'ADN", "Transformer l'ADN en ARN"],
+    answer: 1,
+    explain: "Après la lyse, la purification élimine les impuretés restantes (protéines, lipides, sels, ARN, polysaccharides…) pour obtenir un ADN propre et utilisable pour les analyses ultérieures (PCR, séquençage…)."
+  },
+  {
+    id: 1054, cat: "Extraction & PCR",
+    q: "Quel est le rôle de l'alcool froid pendant la précipitation de l'ADN ?",
+    options: ["Rendre l'ADN moins soluble et favoriser sa précipitation", "Détruire les nucléotides", "Multiplier les fragments d'ADN", "Transformer les protéines en ADN"],
+    answer: 0,
+    explain: "L'ajout d'alcool froid (éthanol ou isopropanol) diminue la solubilité de l'ADN dans la solution : les molécules d'ADN s'agrègent et précipitent, puis peuvent être récupérées par centrifugation."
+  },
+  {
+    id: 1055, cat: "Extraction & PCR",
+    q: "Quel est le rôle principal de la PCR ?",
+    options: ["Déterminer directement la fonction d'un gène", "Amplifier une région précise de l'ADN", "Détruire les protéines", "Séparer les chromosomes"],
+    answer: 1,
+    explain: "La PCR (réaction en chaîne par polymérase) amplifie sélectivement une région précise de l'ADN, délimitée par deux amorces, pour en produire des millions de copies."
+  },
+  {
+    id: 1056, cat: "Extraction & PCR",
+    q: "Que sont les amorces (primers) ?",
+    options: ["Des protéines qui détruisent l'ADN", "De petits morceaux d'ADN qui délimitent la région à amplifier et servent de point de départ", "Des lipides qui entourent la cellule", "Des fragments de chromosomes entiers"],
+    answer: 1,
+    explain: "Les amorces sont de courts oligonucléotides (ADN simple brin) complémentaires des extrémités de la région cible. Elles délimitent la région à amplifier et fournissent le groupe 3′-OH nécessaire à l'ADN polymérase pour démarrer la synthèse."
+  },
+  {
+    id: 1057, cat: "Extraction & PCR",
+    q: "Quelle est la première étape d'un cycle PCR ?",
+    options: ["Hybridation", "Élongation", "Dénaturation", "Traduction"],
+    answer: 2,
+    explain: "Chaque cycle PCR comprend trois étapes dans l'ordre : dénaturation (≈ 95 °C) → hybridation des amorces (≈ 50–65 °C) → élongation (≈ 72 °C)."
+  },
+  {
+    id: 1058, cat: "Extraction & PCR",
+    q: "Que se passe-t-il à environ 95 °C pendant la PCR ?",
+    options: ["Les amorces se fixent", "Les deux brins d'ADN se séparent", "La polymérase construit les protéines", "Les fragments se précipitent"],
+    answer: 1,
+    explain: "À environ 95 °C, la chaleur rompt les liaisons hydrogène entre les bases complémentaires : l'ADN double brin est dénaturé en deux brins simples, qui serviront de matrices."
+  },
+  {
+    id: 1059, cat: "Extraction & PCR",
+    q: "Que se passe-t-il pendant l'hybridation, vers 50–65 °C ?",
+    options: ["Les deux brins se séparent", "Les amorces se fixent sur les régions complémentaires", "L'ADN est détruit", "Les protéines sont éliminées"],
+    answer: 1,
+    explain: "En abaissant la température à environ 50–65 °C, les amorces s'hybrident (s'apparient) spécifiquement aux séquences complémentaires des brins matrices, de part et d'autre de la région cible."
+  },
+  {
+    id: 1060, cat: "Extraction & PCR",
+    q: "Que se passe-t-il pendant l'élongation, vers 72 °C ?",
+    options: ["Les deux brins se séparent", "Les amorces sont détruites", "L'ADN polymérase ajoute les nucléotides pour construire les nouveaux brins", "Les lipides sont éliminés"],
+    answer: 2,
+    explain: "À environ 72 °C, température optimale de la Taq polymérase, celle-ci ajoute les dNTP complémentaires en prolongeant les amorces : deux nouveaux brins complémentaires sont synthétisés par cycle."
+  },
+
+  // ===================== PARTIE 8 — BASES DE DONNÉES BIOLOGIQUES (Q61–Q65) =====================
+  {
+    id: 1061, cat: "Bases de données",
+    q: "Quel est le rôle d'une base de données biologique ?",
+    options: ["Stocker et organiser des informations biologiques", "Détruire les séquences d'ADN", "Produire directement des cellules", "Remplacer les chromosomes"],
+    answer: 0,
+    explain: "Une base de données biologique stocke, organise et rend accessibles les informations biologiques (séquences, structures, annotations, publications…) pour consultation et analyse, notamment via des outils bio-informatiques."
+  },
+  {
+    id: 1062, cat: "Bases de données",
+    q: "Quelle base de données contient principalement des séquences nucléotidiques ?",
+    options: ["UniProt", "GenBank", "PDB", "PubMed"],
+    answer: 1,
+    explain: "GenBank (États-Unis), comme EMBL/ENA (Europe) et DDBJ (Japon), est une base de données de séquences nucléotidiques (ADN et ARN). UniProt est consacrée aux protéines, PDB aux structures 3D et PubMed aux publications."
+  },
+  {
+    id: 1063, cat: "Bases de données",
+    q: "Quelle base de données est principalement consacrée aux protéines ?",
+    options: ["GenBank", "ENA", "UniProt", "PubMed"],
+    answer: 2,
+    explain: "UniProt (Universal Protein Resource) est la base de données de référence pour les séquences et les annotations fonctionnelles des protéines. GenBank et ENA sont des bases de séquences nucléotidiques."
+  },
+  {
+    id: 1064, cat: "Bases de données",
+    q: "Quelle base de données contient des structures tridimensionnelles de macromolécules ?",
+    options: ["PDB", "GenBank", "ENA", "PubMed"],
+    answer: 0,
+    explain: "La PDB (Protein Data Bank) est la banque de données des structures tridimensionnelles des macromolécules biologiques (protéines, acides nucléiques, complexes), déterminées par cristallographie, RMN, cryo-microscopie électronique…"
+  },
+  {
+    id: 1065, cat: "Bases de données",
+    q: "À quoi sert PubMed ?",
+    options: ["Stocker uniquement des séquences d'ADN", "Rechercher des articles scientifiques biomédicaux", "Construire des protéines", "Amplifier les génomes"],
+    answer: 1,
+    explain: "PubMed est une base de données bibliographiques (NCBI) qui donne accès aux références et résumés d'articles scientifiques en biomédecine et en biologie. Elle ne contient pas de séquences, mais des publications."
+  }
+];
+
+</script>
+<script>
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
   const LETTERS = ["A", "B", "C", "D"];
   const STORE_KEY = "biogen-quiz-best-v1";
+  const EXAM_STORE_KEY = "biogen-quiz-exam-best-v1";
   const THEME_KEY = "biogen-quiz-theme";
   const AUTO_NEXT_MS = 1200;
 
   const els = {
     themeBtn: $("btn-theme"),
+    btnHomeTop: $("btn-home-top"),
     start: $("screen-start"),
     quiz: $("screen-quiz"),
     end: $("screen-end"),
+    exam: $("screen-exam"),
+    examEnd: $("screen-exam-end"),
+    startLede: $("start-lede"),
+    startFine: $("start-fine"),
+    modeSelect: $("mode-select"),
+    countRow: $("count-row"),
+    mech1Ic: $("mech1-ic"), mech1B: $("mech1-b"), mech1S: $("mech1-s"),
+    mech2Ic: $("mech2-ic"), mech2B: $("mech2-b"), mech2S: $("mech2-s"),
+    mech3Ic: $("mech3-ic"), mech3B: $("mech3-b"), mech3S: $("mech3-s"),
+    examCard: $("exam-card"),
+    examAnswered: $("exam-answered"),
+    examPos: $("exam-pos"),
+    examTotal: $("exam-total"),
+    examProgress: $("exam-progress"),
+    examProgressFill: $("exam-progress-fill"),
+    examCat: $("exam-cat"),
+    examNum: $("exam-num"),
+    examQText: $("exam-q-text"),
+    examOptions: $("exam-options"),
+    examFeedback: $("exam-feedback"),
+    examNav: $("exam-nav"),
+    examNavSummary: $("exam-nav-summary"),
+    examGrid: $("exam-grid"),
+    examPrev: $("exam-prev"),
+    examNext: $("exam-next"),
+    examRingVal: $("exam-ring-val"),
+    examRingPct: $("exam-ring-pct"),
+    examRingSub: $("exam-ring-sub"),
+    examRingStops: document.querySelectorAll("#examRingGrad stop"),
+    examEndTitle: $("exam-end-title"),
+    examEndSub: $("exam-end-sub"),
+    examEndBest: $("exam-end-best"),
+    examStatScore: $("exam-stat-score"),
+    examStatBlank: $("exam-stat-blank"),
+    examStatMissed: $("exam-stat-missed"),
+    examCatSection: $("exam-cat-section"),
+    examCatBreakdown: $("exam-cat-breakdown"),
+    examReviewCount: $("exam-review-count"),
+    examReviewList: $("exam-review-list"),
+    examBtnReplay: $("exam-btn-replay"),
+    examBtnHome: $("exam-btn-home"),
     countSeg: $("count-seg"),
     optShuffleQ: $("opt-shuffle-q"),
     optShuffleA: $("opt-shuffle-a"),
@@ -2371,9 +3264,44 @@ const QUESTIONS = [
     wrongPick: null,
     results: [],
     mode: "normal",
+    startMode: "revision",
     lastPct: 0,
     timer: null,
     flashTimer: null
+  };
+
+  const exam = {
+    deck: [],
+    index: 0,
+    answers: [],
+    armed: false,
+    submitted: false,
+    lastPct: 0,
+    results: []
+  };
+
+  /* Textes de l'écran d'accueil selon le mode choisi */
+  const MODE_COPY = {
+    revision: {
+      lede: "105 questions à choix multiples pour balayer les deux supports de cours : de l’ADN aux banques de données, en passant par la génomique, les mutations, le séquençage, l’extraction et la PCR.",
+      btn: 'Commencer le quiz <span aria-hidden="true">→</span>',
+      fine: "Le point n’est compté que si tu trouves la bonne réponse du premier coup. Une erreur ou un passage ne retire pas de point : la question est simplement marquée « à revoir » dans le bilan final. Raccourcis : touches 1–4 ou A–D pour répondre, Entrée pour valider « Suivant ».",
+      mechs: [
+        ["◉", "4 options", "Une seule bonne réponse par question, avec une explication."],
+        ["✕", "Erreur = flash rouge", "La question reste à l’écran : réessaie ou passe-la."],
+        ["✓", "Juste = on avance", "Bonne réponse du premier coup : +1 point, puis question suivante."]
+      ]
+    },
+    exam: {
+      lede: "65 questions niveau examen pour te tester en conditions réelles : ADN, gène et génome, annotation, mutations, Sanger, NGS (454, Illumina, SOLiD), extraction, PCR et banques de données.",
+      btn: 'Commencer l’examen <span aria-hidden="true">→</span>',
+      fine: "Une seule réponse par question, que tu peux modifier tant que l’examen n’est pas terminé. Pas de correction immédiate : le score, le détail par thème et une explication pour chaque question s’affichent à la fin. Raccourcis : 1–4 ou A–D pour répondre, ← / → pour naviguer, Entrée pour valider « Suivant ».",
+      mechs: [
+        ["◉", "4 options", "Une seule bonne réponse par question, modifiable avant la validation."],
+        ["✎", "Pas de correction immédiate", "Réponds à ton rythme, question par question ou par groupes de 10."],
+        ["✓", "Correction détaillée", "À la fin : score, détail par thème et explication pour chaque question."]
+      ]
+    }
   };
 
   /* ---------- Thème clair / sombre ---------- */
@@ -2397,9 +3325,22 @@ const QUESTIONS = [
     return pct >= 75 ? palettes.great : pct >= 50 ? palettes.ok : palettes.low;
   }
 
+  function paintRing(stops, pct) {
+    const pal = ringPalette(pct);
+    Array.from(stops).forEach((s, i) => s.setAttribute("stop-color", pal[i]));
+  }
+
   function applyRingPalette() {
-    const pal = ringPalette(state.lastPct || 0);
-    Array.from(els.ringStops).forEach((s, i) => s.setAttribute("stop-color", pal[i]));
+    paintRing(els.ringStops, state.lastPct || 0);
+    paintRing(els.examRingStops, exam.lastPct || 0);
+  }
+
+  function scoreTitle(pct) {
+    if (pct >= 90) return "Excellent !";
+    if (pct >= 75) return "Très bien !";
+    if (pct >= 60) return "Bien joué !";
+    if (pct >= 40) return "À consolider";
+    return "À retravailler";
   }
 
   function applyTheme(theme, persist) {
@@ -2442,6 +3383,9 @@ const QUESTIONS = [
     els.start.classList.toggle("hidden", name !== "start");
     els.quiz.classList.toggle("hidden", name !== "quiz");
     els.end.classList.toggle("hidden", name !== "end");
+    els.exam.classList.toggle("hidden", name !== "exam");
+    els.examEnd.classList.toggle("hidden", name !== "examEnd");
+    if (els.btnHomeTop) els.btnHomeTop.classList.toggle("hidden", name === "start");
     try {
       window.scrollTo(0, 0);
     } catch (e) {
@@ -2449,8 +3393,23 @@ const QUESTIONS = [
     }
   }
 
+  /* Écrit un texte où les passages entre `backticks` deviennent des <code> */
+  function setRich(el, text) {
+    el.textContent = "";
+    String(text).split("`").forEach((part, i) => {
+      if (!part) return;
+      if (i % 2 === 1) {
+        const c = document.createElement("code");
+        c.textContent = part;
+        el.appendChild(c);
+      } else {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
   function setFeedback(kind, icon, title, detail, explain) {
-    const fb = els.feedback;
+    const fb = arguments.length > 5 && arguments[5] ? arguments[5] : els.feedback;
     fb.className = "feedback hint";
     if (kind) {
       fb.className = "feedback show " + kind;
@@ -2736,9 +3695,9 @@ const QUESTIONS = [
   }
 
   /* ---------- Résultats ---------- */
-  function readBest() {
+  function readBest(key) {
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(key || STORE_KEY);
       if (!raw) return null;
       const obj = JSON.parse(raw);
       return obj && typeof obj.pct === "number" ? obj : null;
@@ -2747,12 +3706,38 @@ const QUESTIONS = [
     }
   }
 
-  function writeBest(best) {
+  function writeBest(best, key) {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(best));
+      localStorage.setItem(key || STORE_KEY, JSON.stringify(best));
     } catch (e) {
       /* stockage indisponible : on ignore */
     }
+  }
+
+  /* Ligne « thème : barre + score » réutilisée par les deux écrans de résultats */
+  function buildCatRow(cat, ok, total) {
+    const ratio = total ? ok / total : 0;
+    const row = document.createElement("div");
+    row.className = "cat-row";
+
+    const name = document.createElement("span");
+    name.className = "cat-name";
+    name.textContent = cat;
+
+    const bar = document.createElement("span");
+    bar.className = "cat-bar";
+    const fill = document.createElement("i");
+    fill.dataset.width = String(Math.round(ratio * 100));
+    if (ratio < 0.6) fill.className = "low";
+    fill.style.width = "0%";
+    bar.appendChild(fill);
+
+    const sc = document.createElement("span");
+    sc.className = "cat-score" + (ok === total ? " perfect" : "");
+    sc.textContent = ok + "/" + total;
+
+    row.append(name, bar, sc);
+    return row;
   }
 
   function renderResults() {
@@ -2777,13 +3762,7 @@ const QUESTIONS = [
     });
 
     /* Titre et message */
-    let title;
-    if (pct >= 90) title = "Excellent !";
-    else if (pct >= 75) title = "Très bien !";
-    else if (pct >= 60) title = "Bien joué !";
-    else if (pct >= 40) title = "À consolider";
-    else title = "À retravailler";
-    els.endTitle.textContent = title;
+    els.endTitle.textContent = scoreTitle(pct);
 
     let sub = "Tu as obtenu " + perfect + " point" + (perfect > 1 ? "s" : "") + " sur " + total + " (" + pct + " %).";
     if (!missed.length) sub += " Sans faute, tout est parfait !";
@@ -2831,28 +3810,7 @@ const QUESTIONS = [
     els.catBreakdown.textContent = "";
     order.forEach((cat) => {
       const s = stats.get(cat);
-      const ratio = s.total ? s.ok / s.total : 0;
-      const row = document.createElement("div");
-      row.className = "cat-row";
-
-      const name = document.createElement("span");
-      name.className = "cat-name";
-      name.textContent = cat;
-
-      const bar = document.createElement("span");
-      bar.className = "cat-bar";
-      const fill = document.createElement("i");
-      fill.dataset.width = String(Math.round(ratio * 100));
-      if (ratio < 0.6) fill.className = "low";
-      fill.style.width = "0%";
-      bar.appendChild(fill);
-
-      const sc = document.createElement("span");
-      sc.className = "cat-score" + (s.ok === s.total ? " perfect" : "");
-      sc.textContent = s.ok + "/" + s.total;
-
-      row.append(name, bar, sc);
-      els.catBreakdown.appendChild(row);
+      els.catBreakdown.appendChild(buildCatRow(cat, s.ok, s.total));
     });
     els.catSection.classList.toggle("hidden", order.length === 0);
     requestAnimationFrame(() => {
@@ -2897,6 +3855,347 @@ const QUESTIONS = [
     });
   }
 
+  /* ---------- Mode de session (écran d'accueil) ---------- */
+  function setStartMode(mode) {
+    state.startMode = mode === "exam" ? "exam" : "revision";
+    const copy = MODE_COPY[state.startMode];
+    Array.from(els.modeSelect.querySelectorAll(".mode-card")).forEach((b) => {
+      const active = b.dataset.mode === state.startMode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    els.countRow.classList.toggle("hidden", state.startMode === "exam");
+    els.startLede.textContent = copy.lede;
+    els.startFine.textContent = copy.fine;
+    els.btnStart.innerHTML = copy.btn;
+    [
+      [els.mech1Ic, els.mech1B, els.mech1S],
+      [els.mech2Ic, els.mech2B, els.mech2S],
+      [els.mech3Ic, els.mech3B, els.mech3S]
+    ].forEach((m, i) => {
+      m[0].textContent = copy.mechs[i][0];
+      m[1].textContent = copy.mechs[i][1];
+      m[2].textContent = copy.mechs[i][2];
+    });
+  }
+
+  /* ---------- Examen blanc (65 questions, correction à la fin) ---------- */
+  function buildExamDeck() {
+    const source = EXAM_QUESTIONS.slice();
+    if (state.settings.shuffleQ) shuffle(source);
+    return source.map((q) => {
+      const opts = q.options.map((text, i) => ({ text: text, correct: i === q.answer }));
+      if (state.settings.shuffleA) shuffle(opts);
+      return { id: q.id, num: q.id - 1000, cat: q.cat, q: q.q, explain: q.explain, options: opts };
+    });
+  }
+
+  function startExam() {
+    clearTimeout(state.timer);
+    clearTimeout(state.flashTimer);
+    exam.deck = buildExamDeck();
+    exam.index = 0;
+    exam.answers = exam.deck.map(() => null);
+    exam.armed = false;
+    exam.submitted = false;
+    if (!exam.deck.length) {
+      showScreen("start");
+      return;
+    }
+    showScreen("exam");
+    renderExamQuestion();
+  }
+
+  function examAnsweredCount() {
+    return exam.answers.filter((a) => a !== null).length;
+  }
+
+  function renderExamNavigator() {
+    els.examGrid.textContent = "";
+    exam.deck.forEach((item, pos) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "nav-btn";
+      b.dataset.pos = String(pos);
+      b.textContent = String(pos + 1);
+      const done = exam.answers[pos] !== null;
+      const cur = pos === exam.index;
+      b.classList.toggle("answered", done);
+      b.classList.toggle("current", cur);
+      if (cur) b.setAttribute("aria-current", "true");
+      b.setAttribute("aria-label", "Question " + (pos + 1) + (done ? ", répondue" : ", sans réponse"));
+      els.examGrid.appendChild(b);
+    });
+    els.examNavSummary.textContent = "Navigateur de questions — " + examAnsweredCount() + " / " + exam.deck.length + " répondues";
+  }
+
+  function setExamHint(text) {
+    setFeedback(null, "", text, "", "", els.examFeedback);
+    if (text.indexOf("Réponse enregistrée") === 0) els.examFeedback.classList.add("sel");
+  }
+
+  function renderExamQuestion() {
+    const item = exam.deck[exam.index];
+    const chosen = exam.answers[exam.index];
+
+    els.examPos.textContent = String(exam.index + 1);
+    els.examTotal.textContent = String(exam.deck.length);
+    els.examAnswered.textContent = String(examAnsweredCount());
+    els.examCat.textContent = item.cat;
+    els.examNum.textContent = "Question " + (exam.index + 1) + " sur " + exam.deck.length;
+    setRich(els.examQText, item.q);
+
+    els.examOptions.textContent = "";
+    item.options.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      btn.dataset.i = String(i);
+      if (chosen === i) btn.classList.add("selected");
+      btn.setAttribute("aria-pressed", chosen === i ? "true" : "false");
+      btn.setAttribute("aria-label", LETTERS[i] + ". " + opt.text.replace(/`/g, ""));
+
+      const key = document.createElement("span");
+      key.className = "opt-key";
+      key.setAttribute("aria-hidden", "true");
+      key.textContent = LETTERS[i];
+
+      const txt = document.createElement("span");
+      txt.className = "opt-text";
+      setRich(txt, opt.text);
+
+      const mark = document.createElement("span");
+      mark.className = "opt-mark";
+      mark.setAttribute("aria-hidden", "true");
+      if (chosen === i) mark.textContent = "●";
+
+      btn.append(key, txt, mark);
+      btn.addEventListener("click", () => selectExamOption(i));
+      els.examOptions.appendChild(btn);
+    });
+
+    els.examPrev.disabled = exam.index === 0;
+    const last = exam.index === exam.deck.length - 1;
+    els.examNext.innerHTML = last
+      ? 'Terminer l’examen <span aria-hidden="true">✓</span>'
+      : 'Suivant <span aria-hidden="true">→</span>';
+
+    setExamHint(chosen === null
+      ? "Choisis une réponse. Tu pourras la modifier avant de terminer l’examen."
+      : "Réponse enregistrée. Tu peux encore la modifier.");
+
+    const pct = Math.round(((exam.index + 1) / exam.deck.length) * 100);
+    els.examProgressFill.style.width = pct + "%";
+    els.examProgress.setAttribute("aria-valuenow", String(pct));
+    els.examCard.classList.remove("flash-good", "flash-bad");
+    renderExamNavigator();
+
+    try {
+      els.examQText.focus({ preventScroll: true });
+    } catch (e) {
+      els.examQText.focus();
+    }
+  }
+
+  function selectExamOption(i) {
+    const item = exam.deck[exam.index];
+    if (!item || !item.options[i]) return;
+    exam.answers[exam.index] = i;
+    exam.armed = false;
+    if (exam.index === exam.deck.length - 1) {
+      els.examNext.innerHTML = 'Terminer l’examen <span aria-hidden="true">✓</span>';
+    }
+    Array.from(els.examOptions.children).forEach((b, idx) => {
+      const on = idx === i;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.querySelector(".opt-mark").textContent = on ? "●" : "";
+    });
+    els.examAnswered.textContent = String(examAnsweredCount());
+    setExamHint("Réponse enregistrée. Tu peux encore la modifier.");
+    renderExamNavigator();
+  }
+
+  function examNext() {
+    if (exam.index < exam.deck.length - 1) {
+      exam.index += 1;
+      exam.armed = false;
+      renderExamQuestion();
+      return;
+    }
+    const blank = exam.deck.length - examAnsweredCount();
+    if (blank > 0 && !exam.armed) {
+      exam.armed = true;
+      els.examNext.innerHTML = 'Valider quand même <span aria-hidden="true">✓</span>';
+      setFeedback(
+        "info", "!",
+        "Il reste " + blank + " question" + (blank > 1 ? "s" : "") + " sans réponse.",
+        "Clique à nouveau sur ce bouton pour terminer l’examen quand même.",
+        "", els.examFeedback
+      );
+      return;
+    }
+    finishExam();
+  }
+
+  function examPrev() {
+    if (exam.index === 0) return;
+    exam.index -= 1;
+    exam.armed = false;
+    renderExamQuestion();
+  }
+
+  function finishExam() {
+    clearTimeout(state.timer);
+    clearTimeout(state.flashTimer);
+    const results = exam.deck.map((item, pos) => {
+      const pick = exam.answers[pos];
+      const good = item.options.find((o) => o.correct);
+      const pickOpt = pick === null ? null : item.options[pick];
+      return {
+        id: item.id,
+        num: item.num,
+        cat: item.cat,
+        q: item.q,
+        explain: item.explain,
+        status: pick === null ? "blank" : pickOpt.correct ? "correct" : "wrong",
+        userText: pickOpt ? pickOpt.text : "",
+        userLetter: pickOpt ? LETTERS[pick] : "",
+        correctText: good.text,
+        correctLetter: LETTERS[item.options.indexOf(good)]
+      };
+    }).sort((a, b) => a.id - b.id);
+    exam.results = results;
+    exam.submitted = true;
+    exam.armed = false;
+    showScreen("examEnd");
+    renderExamResults();
+  }
+
+  function renderExamResults() {
+    const total = exam.results.length;
+    const correct = exam.results.filter((r) => r.status === "correct").length;
+    const blank = exam.results.filter((r) => r.status === "blank").length;
+    const missed = total - correct;
+    const wrong = missed - blank;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+
+    /* Anneau de score */
+    const C = 2 * Math.PI * 54;
+    els.examRingVal.style.strokeDasharray = C.toFixed(2);
+    els.examRingVal.style.strokeDashoffset = C.toFixed(2);
+    els.examRingPct.textContent = pct + " %";
+    els.examRingSub.textContent = correct + " / " + total;
+
+    exam.lastPct = pct;
+    applyRingPalette();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        els.examRingVal.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(2);
+      });
+    });
+
+    /* Titre et message */
+    els.examEndTitle.textContent = scoreTitle(pct);
+    let sub = "Tu as obtenu " + correct + " bonne" + (correct > 1 ? "s" : "") + " réponse" + (correct > 1 ? "s" : "") + " sur " + total + " (" + pct + " %).";
+    if (!missed) {
+      sub += " Sans faute, tout est parfait !";
+    } else {
+      if (blank && wrong) {
+        sub += " " + blank + " question" + (blank > 1 ? "s" : "") + " sans réponse et " + wrong + " erreur" + (wrong > 1 ? "s" : "") + ".";
+      } else if (blank) {
+        sub += " " + blank + " question" + (blank > 1 ? "s" : "") + " sans réponse.";
+      } else {
+        sub += " " + wrong + " erreur" + (wrong > 1 ? "s" : "") + ".";
+      }
+      sub += " La correction complète est plus bas.";
+    }
+    els.examEndSub.textContent = sub;
+
+    /* Statistiques */
+    els.examStatScore.textContent = correct + " / " + total;
+    els.examStatBlank.textContent = String(blank);
+    els.examStatMissed.textContent = String(missed);
+
+    /* Meilleur score de l'examen (clé dédiée) */
+    let best = readBest(EXAM_STORE_KEY);
+    const isNew = !best || pct > best.pct;
+    if (isNew) {
+      best = { pct: pct, score: correct, total: total };
+      writeBest(best, EXAM_STORE_KEY);
+    }
+    if (best) {
+      els.examEndBest.textContent = isNew ? "Nouveau record : " + best.pct + " %" : "Meilleur score : " + best.pct + " %";
+      els.examEndBest.classList.remove("hidden");
+    }
+
+    /* Détail par thème */
+    const stats = new Map();
+    exam.results.forEach((r) => {
+      const s = stats.get(r.cat) || { total: 0, ok: 0 };
+      s.total += 1;
+      if (r.status === "correct") s.ok += 1;
+      stats.set(r.cat, s);
+    });
+    const order = EXAM_CATS.filter((c) => stats.has(c));
+    els.examCatBreakdown.textContent = "";
+    order.forEach((cat) => {
+      const s = stats.get(cat);
+      els.examCatBreakdown.appendChild(buildCatRow(cat, s.ok, s.total));
+    });
+    els.examCatSection.classList.toggle("hidden", order.length === 0);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        Array.from(els.examCatBreakdown.querySelectorAll(".cat-bar i")).forEach((fill) => {
+          fill.style.width = fill.dataset.width + "%";
+        });
+      });
+    });
+
+    /* Correction détaillée : les 65 questions, dans l'ordre du QCM */
+    els.examReviewCount.textContent = "(" + total + " questions)";
+    els.examReviewList.textContent = "";
+    exam.results.forEach((r) => {
+      const card = document.createElement("div");
+      card.className = "review-item " + (r.status === "correct" ? "is-ok" : r.status === "blank" ? "is-blank" : "is-bad");
+
+      const q = document.createElement("p");
+      q.className = "rq";
+      const badge = document.createElement("span");
+      badge.className = "rq-num";
+      badge.textContent = "Q" + r.num;
+      const qt = document.createElement("span");
+      qt.className = "rq-text";
+      setRich(qt, r.q);
+      q.append(badge, qt);
+
+      let user;
+      if (r.status === "blank") {
+        user = document.createElement("p");
+        user.className = "ra bad-ans";
+        user.textContent = "Sans réponse";
+      } else {
+        user = document.createElement("p");
+        user.className = "ra " + (r.status === "correct" ? "good-ans" : "bad-ans");
+        user.textContent = "Ta réponse : " + r.userLetter + " — " + r.userText.replace(/`/g, "") + (r.status === "correct" ? "  ✓" : "  ✗");
+      }
+      card.append(q, user);
+
+      if (r.status !== "correct") {
+        const good = document.createElement("p");
+        good.className = "ra good-ans";
+        good.textContent = "Bonne réponse : " + r.correctLetter + " — " + r.correctText.replace(/`/g, "");
+        card.appendChild(good);
+      }
+
+      const ex = document.createElement("p");
+      ex.className = "rex";
+      setRich(ex, r.explain);
+      card.appendChild(ex);
+      els.examReviewList.appendChild(card);
+    });
+  }
+
   /* ---------- Écouteurs ---------- */
   els.countSeg.addEventListener("click", (e) => {
     const btn = e.target.closest(".seg");
@@ -2916,31 +4215,80 @@ const QUESTIONS = [
     state.settings.shuffleA = els.optShuffleA.checked;
   });
 
-  els.btnStart.addEventListener("click", () => startQuiz(null));
+  els.modeSelect.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mode-card");
+    if (!btn) return;
+    setStartMode(btn.dataset.mode);
+  });
+
+  els.btnStart.addEventListener("click", () => {
+    if (state.startMode === "exam") startExam();
+    else startQuiz(null);
+  });
   els.btnNext.addEventListener("click", nextQuestion);
   els.btnSkip.addEventListener("click", skipQuestion);
+
+  els.examPrev.addEventListener("click", examPrev);
+  els.examNext.addEventListener("click", examNext);
+  els.examGrid.addEventListener("click", (e) => {
+    const b = e.target.closest(".nav-btn");
+    if (!b) return;
+    const pos = Number(b.dataset.pos);
+    if (!Number.isFinite(pos) || !exam.deck[pos]) return;
+    exam.index = pos;
+    exam.armed = false;
+    renderExamQuestion();
+  });
+  els.examBtnReplay.addEventListener("click", startExam);
+  els.examBtnHome.addEventListener("click", () => showScreen("start"));
+
+  function goHome() {
+    clearTimeout(state.timer);
+    clearTimeout(state.flashTimer);
+    showScreen("start");
+  }
+  if (els.btnHomeTop) els.btnHomeTop.addEventListener("click", goHome);
 
   els.btnReview.addEventListener("click", () => {
     const ids = state.results.filter((r) => r.status !== "perfect").map((r) => r.id);
     startQuiz(ids);
   });
   els.btnReplay.addEventListener("click", () => startQuiz(null));
-  els.btnHome.addEventListener("click", () => showScreen("start"));
+  els.btnHome.addEventListener("click", goHome);
 
   document.addEventListener("keydown", (e) => {
-    if (els.quiz.classList.contains("hidden")) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const key = e.key.toLowerCase();
     let idx = -1;
     if (key === "1" || key === "2" || key === "3" || key === "4") idx = Number(key) - 1;
     else if (key === "a" || key === "b" || key === "c" || key === "d") idx = LETTERS.indexOf(key.toUpperCase());
+    const ae = document.activeElement;
+
+    /* Examen blanc : 1–4 / A–D pour choisir, ← / → pour naviguer, Entrée pour suivre */
+    if (!els.exam.classList.contains("hidden")) {
+      if (idx >= 0) {
+        e.preventDefault();
+        selectExamOption(idx);
+      } else if (key === "arrowright") {
+        e.preventDefault();
+        examNext();
+      } else if (key === "arrowleft") {
+        e.preventDefault();
+        examPrev();
+      } else if (key === "enter" && (!ae || ae === document.body || ae === els.examQText)) {
+        e.preventDefault();
+        examNext();
+      }
+      return;
+    }
+
+    if (els.quiz.classList.contains("hidden")) return;
     if (idx >= 0) {
       e.preventDefault();
       choose(idx);
       return;
     }
     if (key === "enter" && !els.btnNext.disabled) {
-      const ae = document.activeElement;
       if (!ae || ae === document.body || ae === els.qText) {
         e.preventDefault();
         nextQuestion();
@@ -2949,6 +4297,7 @@ const QUESTIONS = [
   });
 
   /* ---------- Initialisation ---------- */
+  setStartMode("revision");
   applyTheme(currentTheme(), false);
 
   if (els.themeBtn) {

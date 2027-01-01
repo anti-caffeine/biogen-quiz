@@ -7,11 +7,13 @@ const read = (p) => fs.readFileSync(path.join(root, "src", p), "utf8");
 const template = read("template.html");
 const css = read("styles.css");
 const data = read("data.js");
+const examData = read("exam-data.js");
 const app = read("app.js");
 
 const html = template
   .replace("/*__CSS__*/", () => css)
   .replace("/*__DATA__*/", () => data)
+  .replace("/*__EXAM_DATA__*/", () => examData)
   .replace("/*__APP__*/", () => app);
 
 fs.writeFileSync(path.join(root, "index.html"), html, "utf8");
